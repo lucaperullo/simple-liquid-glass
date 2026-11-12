@@ -92,6 +92,8 @@ ${uniforms}
 
 vec2 slg_screen(vec2 p) { return uView.xy + p; }
 ${STACKING ? BELOW : ''}
+// The shape nearest the pixel (centre, half size): set by the engine's field, for a material's shade.
+vec4 slg_box;
 ${ROUNDED_BOX}
 ${DOME}
 ${BACKDROP}
@@ -102,9 +104,12 @@ ${
 
 vec3 slg_field(vec2 p) {
   vec3 f = vec3(0.0, 0.0, 1e5);
+  float nearest = 1e5;
   for (int i = 0; i < ${capacity}; i++) {
     if (i >= uCount) break;
-    f = slg_combine(f, slg_roundedBox(p - uBox[i].xy, uBox[i].zw, uRadius[i]));
+    vec3 g = slg_roundedBox(p - uBox[i].xy, uBox[i].zw, uRadius[i]);
+    if (g.z < nearest) { nearest = g.z; slg_box = uBox[i]; }
+    f = slg_combine(f, g);
   }
   return f;
 }`

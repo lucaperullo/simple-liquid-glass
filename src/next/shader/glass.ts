@@ -46,14 +46,7 @@ export const GLASS_MATERIAL: MaterialDefinition = {
   if (lens > 0.0) {
     // The lens magnifies from the middle of the shape this point is in, and only in a band inside its outline:
     // the middle is flat, and what lies under the band is pulled outwards, further the further from the middle.
-    vec4 box = slg_boxes[0];
-    float nearest = 1e5;
-    for (int i = 0; i < SLG_CAPACITY; i++) {
-      if (i >= slg_count) break;
-      vec2 q = abs(p - slg_boxes[i].xy) - slg_boxes[i].zw;
-      float m = max(q.x, q.y);
-      if (m < nearest) { nearest = m; box = slg_boxes[i]; }
-    }
+    vec4 box = slg_box;
     vec2 local = p - box.xy;
     float band = max(1.0, lensDepth * min(box.z, box.w));
     // (How far into the band, from each pair of sides, joined without a crease along the corners' diagonals.)

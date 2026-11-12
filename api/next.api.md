@@ -174,7 +174,7 @@ interface GlassLayerOptions extends Placement {
     readonly scale?: number;
     /** The id of the layer's material: `'glass'` (default) or one given to `defineMaterial()`. */
     readonly material?: string;
-    /** Values for the material's uniforms; the rest keep its defaults. For `glass`, see `GLASS_LIGHT`. */
+    /** Values for the material's uniforms; the rest keep its defaults. For `glass`, see `GLASS_DARK` and `GLASS_LIGHT`. */
     readonly params?: Readonly<Record<string, UniformValue>>;
     /** Compile the material's cheaper variant (for `glass`: no dispersion). Default `false`. */
     readonly lean?: boolean;
@@ -352,14 +352,15 @@ interface GlassHost {
 declare function createGlassHost(options?: GlassHostOptions): GlassHost;
 
 /**
- * The built-in `glass`: a domed edge that bends the backdrop, with a little dispersion; a tint that is
- * lighter at the edge; a Fresnel reflection of a soft studio; a rim light; and a soft shade where the
- * edge meets the surface. Lengths are CSS pixels.
+ * The built-in `glass`: a wide domed edge that bends the backdrop like a lens, a frost that softens what lies
+ * under it, and a pale tint, so it looks like the library's `<LiquidGlass>` at its defaults. It also has a
+ * little dispersion (clear glass only), a Fresnel reflection of a soft studio, a rim light, and a soft shade
+ * where the edge meets the surface. Lengths are CSS pixels.
  */
 declare const GLASS_MATERIAL: MaterialDefinition;
-/** `glass` tuned for dark surroundings. These are the material's defaults. */
+/** `glass` as clear dark glass, for dark surroundings (the material's defaults before 6.1). */
 declare const GLASS_DARK: Readonly<Record<string, UniformValue>>;
-/** `glass` tuned for light surroundings: a pale tint, a brighter rim, a soft shade inside the edge. */
+/** `glass` as clear pale glass, for light surroundings: a pale tint, a brighter rim, a soft shade inside the edge. */
 declare const GLASS_LIGHT: Readonly<Record<string, UniformValue>>;
 
 export { DEFAULT_SPRING, GLASS_DARK, GLASS_LIGHT, GLASS_MATERIAL, MAX_SHAPES, MAX_TEXTURES, MAX_WORKER_LAYERS, createGlassHost, supportsWorkerCanvas };

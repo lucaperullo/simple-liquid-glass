@@ -1,5 +1,5 @@
 import { packParams, specOf } from '../next/materials';
-import { GLASS_LIGHT, GLASS_MATERIAL, fragmentSource } from '../next/shader';
+import { GLASS_DARK, GLASS_LIGHT, GLASS_MATERIAL, fragmentSource } from '../next/shader';
 
 const spec = specOf({
   id: 'demo',
@@ -78,9 +78,10 @@ describe('next: materials', () => {
     expect(() => specOf({ id: 'x', shade: '', textures: ['slg_art'] })).toThrow(TypeError);
   });
 
-  it('ships a glass whose light tuning only names uniforms the glass has', () => {
+  it('ships a glass whose clear tunings only name uniforms the glass has', () => {
     const glass = specOf(GLASS_MATERIAL);
     expect(() => packParams(glass, GLASS_LIGHT)).not.toThrow();
+    expect(() => packParams(glass, GLASS_DARK)).not.toThrow();
     expect(glass.combine).toBeNull();
     expect(glass.bleed).toBe(0);
   });

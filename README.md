@@ -698,8 +698,9 @@ compositor along the same spring, at the display's rate. Pass the element's pare
 content is also cut off at the shape's right and bottom edges while the shape changes size.
 
 What glass looks like is a material: GLSL that shades one pixel, plus the uniforms it reads. The built-in `glass`
-has a dark tuning (its defaults) and a light one (`params: GLASS_LIGHT`); `layer.setParams()` changes any of its
-uniforms, and `lean: true` compiles its cheaper variant. `host.defineMaterial()` adds your own, or one derived
+is frosted lens glass at its defaults, the look of `<LiquidGlass>`; `params: GLASS_DARK` and `params: GLASS_LIGHT`
+are clear glass for dark and light pages. `layer.setParams()` changes any of its uniforms (`rim`, `bend`, `frost`,
+`tint`...), and `lean: true` compiles its cheaper variant. `host.defineMaterial()` adds your own, or one derived
 from `GLASS_MATERIAL`. The engine shades only a rectangle around each shape, so empty canvas costs nothing. Shapes
 are rounded boxes; a layer holds up to 24, each with up to 24 free attributes for its material. A material can also
 declare textures of its own (`layer.setTexture()`) and read a clock (`slg_time`, with `layer.setRunning(true)`).

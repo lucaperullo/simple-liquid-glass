@@ -1,3 +1,15 @@
+## 6.1.0: the 6.0 renderer's glass looks like `<LiquidGlass>`
+
+- **`simple-liquid-glass/next`: the built-in `glass` at its defaults is now frosted lens glass**, the look of
+  `<LiquidGlass>` at its defaults: a wide curved edge (`rim` 38, `bend` 62), a frost over what lies under it and a
+  pale tint. In 6.0.0 the defaults were clear dark glass with a narrow edge, which read as barely refracting.
+  - `frost` (new): the radius the backdrop is blurred by under the glass, in CSS pixels; 0 is clear glass. The
+    `lean` variant does not frost.
+  - `edgeTint` (new): the tint at the edge as a share of the middle's.
+  - **To keep 6.0.0's picture**, pass `params: GLASS_DARK` (its old defaults); `GLASS_LIGHT` is unchanged in what
+    it draws. Both now set every uniform that differs from the new defaults.
+  - No 5.x entry point changes.
+
 ## 6.0.0: a renderer that draws from a worker
 
 - **`simple-liquid-glass/next`** (new): the 6.0 renderer core. `createGlassHost()`

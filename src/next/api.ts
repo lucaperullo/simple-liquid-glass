@@ -41,7 +41,7 @@ export interface GlassLayerOptions extends Placement {
   readonly scale?: number;
   /** The id of the layer's material: `'glass'` (default) or one given to `defineMaterial()`. */
   readonly material?: string;
-  /** Values for the material's uniforms; the rest keep its defaults. For `glass`, see `GLASS_LIGHT`. */
+  /** Values for the material's uniforms; the rest keep its defaults. For `glass`, see `GLASS_DARK` and `GLASS_LIGHT`. */
   readonly params?: Readonly<Record<string, UniformValue>>;
   /** Compile the material's cheaper variant (for `glass`: no dispersion). Default `false`. */
   readonly lean?: boolean;

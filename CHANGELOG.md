@@ -1,15 +1,18 @@
-## 6.1.0: the 6.0 renderer's glass looks like `<LiquidGlass>`
+## 6.1.0: the 6.0 renderer's glass is `<LiquidGlass>`'s
 
-- **`simple-liquid-glass/next`: the built-in `glass` at its defaults is now frosted lens glass**, the look of
-  `<LiquidGlass>` at its defaults. In 6.0.0 the defaults were clear dark glass with a narrow edge, which read as
-  barely refracting.
-  - `lens` and `lensDepth` (new): the lens of `<LiquidGlass>`. The middle of a shape is flat; in a band inside
-    its outline (`lensDepth`, a share of the shape's shorter half) the backdrop is pulled outwards, further the
-    further from the middle (`lens`, CSS pixels at the far ends), so a line behind the glass curves into its
-    corners. `lens: 0` turns it off.
-  - `frost` (new): the radius the backdrop is blurred by under the glass, in CSS pixels; 0 is clear glass. The
-    `lean` variant does not frost.
+- **`simple-liquid-glass/next`: the built-in `glass` at its defaults now draws what `<LiquidGlass>` draws at its
+  defaults**, from the same model rather than a look-alike: the lens (a dome over the shape that fades towards
+  its middle, with a lip inside the outline: `lens`, `lensDepth`, `lensCurve`, `lip`, `lipWidth`), the sheen and
+  glow along the edge (`specular`, `sheen`, `sheenWidth`, `sheenFalloff`, `sheenAngle`, `glow`, `glowReach`,
+  `glowFalloff`), the backdrop's colours deepened (`saturation`), the white veil (`tint`, `tintAmount`) and the
+  line of light inside the top edge (`highlight`). Measured against `<LiquidGlass>` in Chromium on the same
+  scene, the two differ by under one grey level of 255 on average inside a surface. Not drawn: the soft shadow
+  `<LiquidGlass>` casts outside its outline. In 6.0.0 the defaults were clear dark glass with a narrow edge,
+  which read as barely refracting.
+  - `frost` (new): the radius the backdrop is blurred by under the glass, in CSS pixels, for text that has to
+    stay readable over a busy backdrop; 0 (the default) is clear glass. The `lean` variant does not frost.
   - `edgeTint` (new): the tint at the edge as a share of the middle's.
+  - `slg_box` and `slg_boxRadius` (new, for materials): the shape nearest the pixel, in `slg_shade`.
   - **To keep 6.0.0's picture**, pass `params: GLASS_DARK` (its old defaults); `GLASS_LIGHT` is unchanged in what
     it draws. Both now set every uniform that differs from the new defaults.
   - No 5.x entry point changes.

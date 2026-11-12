@@ -16,8 +16,8 @@
  *   four to a `vec4`: `slg_attributesA[i]` to `slg_attributesF[i]` (only the ones the material names exist in
  *   its program). GLSL ES 1.00 only lets a loop index them:
  *   `for (int i = 0; i < SLG_CAPACITY; i++) { if (i >= slg_count) break; ... }`.
- * - `vec4 slg_box`: in `slg_shade`, the shape nearest the pixel (centre, half size), as the engine's own field
- *   found it; a material that writes its own `field` assigns it there if its shade reads it.
+ * - `vec4 slg_box` and `float slg_boxRadius`: in `slg_shade`, the shape nearest the pixel (centre, half size;
+ *   corner radius), as the engine's own field found it; a material that writes its own `field` assigns it there if its shade reads it.
  * - `float slg_scale`: device px per CSS px in this layer, for antialiasing an edge of the material's own.
  * - `float slg_time`: seconds since the layer was made. It only moves on while the layer is running
  *   (`layer.setRunning(true)`): a layer otherwise draws when something changes, not every frame.

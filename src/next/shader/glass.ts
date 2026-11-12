@@ -1,22 +1,29 @@
 import type { MaterialDefinition, UniformValue } from '../materials';
 
 /**
- * The built-in `glass`: a wide domed edge that bends the backdrop like a lens, a frost that softens what lies
- * under it, and a pale tint, so it looks like the library's `<LiquidGlass>` at its defaults. It also has a
- * little dispersion (clear glass only), a Fresnel reflection of a soft studio, a rim light, and a soft shade
- * where the edge meets the surface. Lengths are CSS pixels.
+ * The built-in `glass`. At its defaults it looks like the library's `<LiquidGlass>`: a lens that leaves the
+ * middle flat and pulls what lies under a band inside the outline outwards, a frost that softens the backdrop,
+ * and a pale tint. It also has a domed edge of its own (`rim`, `bend`), a little dispersion (clear glass only),
+ * a Fresnel reflection of a soft studio, a rim light, and a soft shade where the edge meets the surface.
+ * Lengths are CSS pixels.
  */
 export const GLASS_MATERIAL: MaterialDefinition = {
   id: 'glass',
   uniforms: {
-    /** Width of the curved edge, measured inwards from the outline. */
-    rim: 38,
+    /** Width of the domed edge, measured inwards from the outline. */
+    rim: 8,
     /** How far the steepest part of the edge displaces the backdrop. */
-    bend: 62,
+    bend: 0,
+    /**
+     * The lens: how far the glass displaces the backdrop at the outline's far ends (0: no lens), and how wide
+     * the band inside the outline that it bends is, as a share of the shape's shorter half. The middle is flat.
+     */
+    lens: 80,
+    lensDepth: 0.5,
     /** Colour separation at the edge, as a fraction of `bend`. Clear glass only (`frost: 0`). */
     dispersion: 0.006,
     /** Radius of the frost: how far the backdrop is blurred under the glass. 0 is clear glass. */
-    frost: 11,
+    frost: 6,
     /** Opacity of the glass, 0 to 1. */
     opacity: 1,
     /** The glass's own colour, and how much of it shows in the middle. */
@@ -36,6 +43,24 @@ export const GLASS_MATERIAL: MaterialDefinition = {
   vec3 normal = normalize(vec3(-field.xy * slg_domeSlope(d, rim) * 1.2, 1.15));
   vec2 screen = slg_screen(p);
   vec2 offset = -normal.xy * bend;
+  if (lens > 0.0) {
+    // The lens magnifies from the middle of the shape this point is in, and only in a band inside its outline:
+    // the middle is flat, and what lies under the band is pulled outwards, further the further from the middle.
+    vec4 box = slg_boxes[0];
+    float nearest = 1e5;
+    for (int i = 0; i < SLG_CAPACITY; i++) {
+      if (i >= slg_count) break;
+      vec2 q = abs(p - slg_boxes[i].xy) - slg_boxes[i].zw;
+      float m = max(q.x, q.y);
+      if (m < nearest) { nearest = m; box = slg_boxes[i]; }
+    }
+    vec2 local = p - box.xy;
+    float band = max(1.0, lensDepth * min(box.z, box.w));
+    // (How far into the band, from each pair of sides, joined without a crease along the corners' diagonals.)
+    vec2 side = clamp(1.0 + (abs(local) - box.zw) / band, 0.0, 1.0);
+    float t = min(1.0 - (1.0 - side.x) * (1.0 - side.y), clamp(1.0 + d / band, 0.0, 1.0) + side.x * side.y);
+    offset -= local / max(box.z, box.w) * (t * t * (3.0 - 2.0 * t)) * lens;
+  }
   vec2 at = screen + offset;
 #ifdef SLG_LEAN
   vec3 color = slg_backdrop(at);
@@ -68,8 +93,8 @@ export const GLASS_MATERIAL: MaterialDefinition = {
 }`,
 };
 
-/** What both clear tunings share: a narrow edge, a small bend, no frost, a tint that thins at the edge. */
-const CLEAR = { rim: 12, bend: 18, frost: 0, opacity: 0.94, edgeTint: 0.25 };
+/** What both clear tunings share: a narrow domed edge that bends, no lens, no frost, a tint that thins at the edge. */
+const CLEAR = { rim: 12, bend: 18, lens: 0, frost: 0, opacity: 0.94, edgeTint: 0.25 };
 
 /** `glass` as clear dark glass, for dark surroundings (the material's defaults before 6.1). */
 export const GLASS_DARK: Readonly<Record<string, UniformValue>> = {

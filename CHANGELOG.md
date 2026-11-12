@@ -1,8 +1,12 @@
 ## 6.1.0: the 6.0 renderer's glass looks like `<LiquidGlass>`
 
 - **`simple-liquid-glass/next`: the built-in `glass` at its defaults is now frosted lens glass**, the look of
-  `<LiquidGlass>` at its defaults: a wide curved edge (`rim` 38, `bend` 62), a frost over what lies under it and a
-  pale tint. In 6.0.0 the defaults were clear dark glass with a narrow edge, which read as barely refracting.
+  `<LiquidGlass>` at its defaults. In 6.0.0 the defaults were clear dark glass with a narrow edge, which read as
+  barely refracting.
+  - `lens` and `lensDepth` (new): the lens of `<LiquidGlass>`. The middle of a shape is flat; in a band inside
+    its outline (`lensDepth`, a share of the shape's shorter half) the backdrop is pulled outwards, further the
+    further from the middle (`lens`, CSS pixels at the far ends), so a line behind the glass curves into its
+    corners. `lens: 0` turns it off.
   - `frost` (new): the radius the backdrop is blurred by under the glass, in CSS pixels; 0 is clear glass. The
     `lean` variant does not frost.
   - `edgeTint` (new): the tint at the edge as a share of the middle's.

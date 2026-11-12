@@ -352,10 +352,11 @@ interface GlassHost {
 declare function createGlassHost(options?: GlassHostOptions): GlassHost;
 
 /**
- * The built-in `glass`: a wide domed edge that bends the backdrop like a lens, a frost that softens what lies
- * under it, and a pale tint, so it looks like the library's `<LiquidGlass>` at its defaults. It also has a
- * little dispersion (clear glass only), a Fresnel reflection of a soft studio, a rim light, and a soft shade
- * where the edge meets the surface. Lengths are CSS pixels.
+ * The built-in `glass`. At its defaults it looks like the library's `<LiquidGlass>`: a lens that leaves the
+ * middle flat and pulls what lies under a band inside the outline outwards, a frost that softens the backdrop,
+ * and a pale tint. It also has a domed edge of its own (`rim`, `bend`), a little dispersion (clear glass only),
+ * a Fresnel reflection of a soft studio, a rim light, and a soft shade where the edge meets the surface.
+ * Lengths are CSS pixels.
  */
 declare const GLASS_MATERIAL: MaterialDefinition;
 /** `glass` as clear dark glass, for dark surroundings (the material's defaults before 6.1). */

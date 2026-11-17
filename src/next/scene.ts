@@ -265,8 +265,11 @@ export type HostMessage =
 
 /** Renderer → page thread. */
 export type RendererMessage =
-  /** Sent once by a worker when it starts. `frames`: it has `requestAnimationFrame`. */
-  | { readonly type: 'ready'; readonly frames: boolean }
+  /**
+   * Sent once by a worker when it starts. `frames`: it has `requestAnimationFrame`. `webgl`: its scope has
+   * WebGL (found without making a context; absent from older workers, which count as having it).
+   */
+  | { readonly type: 'ready'; readonly frames: boolean; readonly webgl?: boolean }
   | {
       readonly type: 'layer-status';
       readonly layer: number;

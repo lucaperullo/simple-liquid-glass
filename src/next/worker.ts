@@ -29,4 +29,10 @@ scope.onmessage = (event) => {
 
 // The host waits for this before it hands over any canvas: a transfer cannot be undone, so a worker that
 // failed to start, or that has no frame clock, must be found out first.
-scope.postMessage({ type: 'ready', frames: typeof scope.requestAnimationFrame === 'function' });
+// (Whether it has WebGL is read from its scope, not from a context made to find out: a context, even one lost at
+// once, counts against the browser's limit, and on a page at that limit it costs the page its oldest one.)
+scope.postMessage({
+  type: 'ready',
+  frames: typeof scope.requestAnimationFrame === 'function',
+  webgl: typeof (self as { WebGLRenderingContext?: unknown }).WebGLRenderingContext === 'function',
+});

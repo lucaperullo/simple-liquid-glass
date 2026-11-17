@@ -21,7 +21,9 @@ export interface ConnectOptions {
 
 /**
  * Whether this browser can draw WebGL into a canvas from a worker. The context is created here, on an
- * off-screen canvas, because a browser can have `OffscreenCanvas` without WebGL on it.
+ * off-screen canvas, because a browser can have `OffscreenCanvas` without WebGL on it. That context counts
+ * against the browser's limit, so `createGlassHost` does not call it: on a page at the limit it would cost the
+ * page its oldest context.
  */
 export function supportsWorkerCanvas(): boolean {
   if (
@@ -41,12 +43,26 @@ export function supportsWorkerCanvas(): boolean {
   }
 }
 
+/**
+ * Whether a canvas can be handed to a worker at all, found without making a WebGL context: whether the worker
+ * has WebGL it says itself when it starts (its `ready`). A canvas it still cannot draw is reported as its
+ * layer's `unsupported` status, as for any canvas without WebGL.
+ */
+function canTransferCanvas(): boolean {
+  return (
+    typeof Worker === 'function' &&
+    typeof OffscreenCanvas === 'function' &&
+    typeof HTMLCanvasElement === 'function' &&
+    'transferControlToOffscreen' in HTMLCanvasElement.prototype
+  );
+}
+
 /** Starts a renderer: in a worker when asked for and possible, on the page thread otherwise. */
 export async function connect(
   options: ConnectOptions,
   receive: (message: RendererMessage) => void,
 ): Promise<Transport> {
-  if (options.thread === 'auto' && supportsWorkerCanvas()) {
+  if (options.thread === 'auto' && canTransferCanvas()) {
     const worker = await startWorker(options.workerUrl, receive);
     if (worker) return worker;
   }
@@ -91,7 +107,7 @@ function startWorker(
         receive(message);
         return;
       }
-      if (!message.frames) {
+      if (!message.frames || message.webgl === false) {
         giveUp();
         return;
       }

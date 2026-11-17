@@ -135,7 +135,9 @@ interface FrameStats {
 type Thread = 'worker' | 'page';
 /**
  * Whether this browser can draw WebGL into a canvas from a worker. The context is created here, on an
- * off-screen canvas, because a browser can have `OffscreenCanvas` without WebGL on it.
+ * off-screen canvas, because a browser can have `OffscreenCanvas` without WebGL on it. That context counts
+ * against the browser's limit, so `createGlassHost` does not call it: on a page at the limit it would cost the
+ * page its oldest context.
  */
 declare function supportsWorkerCanvas(): boolean;
 

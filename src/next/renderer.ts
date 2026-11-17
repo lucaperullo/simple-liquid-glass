@@ -193,6 +193,9 @@ export function createRenderer(env: RendererEnv): Renderer {
           else message.frame.close();
           break;
         }
+        case 'layer-reserve':
+          layers.get(message.layer)?.reserve(message.shapes);
+          break;
         case 'layer-running': {
           const layer = layers.get(message.layer);
           if (layer) {

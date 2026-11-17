@@ -249,6 +249,14 @@ interface GlassLayer {
      */
     setRunning(running: boolean): void;
     /**
+     * Says the layer will hold this many shapes at some point, so its material is compiled for that many now, not
+     * on the frame that first draws them: a compile blocks the GPU for over 100 ms on a phone, and shapes a page adds
+     * as it scrolls arrive mid-scroll. Call it once per count expected (in a stack, for any of its layers: they
+     * share programs). A layer draws with the smallest compiled program its shapes fit, and compiles one only when
+     * none fits. Optional.
+     */
+    reserve(shapes: number): void;
+    /**
      * Says where the picture already given is now, without sending it again: for a backdrop element that
      * moved or changed size while its picture stayed the same.
      */

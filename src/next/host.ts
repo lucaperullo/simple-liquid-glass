@@ -304,6 +304,9 @@ export function createGlassHost(options: GlassHostOptions = {}): GlassHost {
       setRunning(running) {
         post({ type: 'layer-running', layer: layer.id, running });
       },
+      reserve(shapes) {
+        post({ type: 'layer-reserve', layer: layer.id, shapes });
+      },
       moveBackdrop(backdrop) {
         sendBackdrop(null, backdrop);
       },

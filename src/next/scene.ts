@@ -226,6 +226,8 @@ export type HostMessage =
     }
   /** Whether the layer draws every frame, for a material that reads `slg_time`. */
   | { readonly type: 'layer-running'; readonly layer: number; readonly running: boolean }
+  /** The most shapes the layer expects: its program for that many is compiled now (see `GlassLayer.reserve`). */
+  | { readonly type: 'layer-reserve'; readonly layer: number; readonly shapes: number }
   | {
       readonly type: 'layer-backdrop';
       readonly layer: number;

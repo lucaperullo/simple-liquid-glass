@@ -29,6 +29,8 @@ export class GlassLayer {
 
   private readonly gl: WebGLRenderingContext | null;
   private readonly programs = new Map<string, Program>();
+  /** Programs this layer has drawn with (see `program`). */
+  private readonly shown = new WeakSet<WebGLProgram>();
   private current: Program | null = null;
   /** `params`, cut into one view per uniform of the material. */
   private paramViews: Float32Array[] = [];
@@ -52,6 +54,8 @@ export class GlassLayer {
   /** When the layer was made, ms on the caller's clock: `slg_time` counts from here. */
   private born: number | null = null;
   private usable = false;
+  /** The shape counts the layer was told to expect (`reserve`): their programs are compiled ahead. */
+  private readonly reserved = new Set<number>();
 
   constructor(
     readonly canvas: GlassCanvas,
@@ -332,6 +336,7 @@ export class GlassLayer {
     this.dirty = true;
     this.events.status('drawing', '');
     this.events.wake();
+    this.prebuild();
     if (STACKING && !stacks.stackOf<GlassLayer>(this).base)
       stacks.restore(this, (member) => member.onRestored);
   };
@@ -358,15 +363,62 @@ export class GlassLayer {
     );
   }
 
+  /**
+   * Compiles, now, the program for `shapes` shapes, so the frame that first draws them does not: a compile blocks
+   * the GPU for over 100 ms on a phone, and a layer's shapes arrive as the page scrolls them into view. Drawing
+   * uses the smallest compiled program that fits the shapes it has.
+   */
+  reserve(shapes: number): void {
+    const n = Math.min(Math.max(0, Math.floor(shapes)), MAX_SHAPES);
+    if (n <= 0) return;
+    this.reserved.add(CAPACITIES.find((size) => size >= n) ?? MAX_SHAPES);
+    this.prebuild();
+  }
+
+  /** Compiles the reserved programs not compiled yet, for this layer or its stack (again after a lost context). */
+  private prebuild(): void {
+    const gl = this.gl;
+    if (!gl || !this.usable) return;
+    for (const capacity of this.reserved) if (!this.compiled(capacity)) this.build(gl, capacity);
+  }
+
   /** The program for the layer's material and shape count, in use. Null (and the layer unsupported) if it fails to build. */
   private program(gl: WebGLRenderingContext): Program | null {
-    const capacity = CAPACITIES.find((size) => size >= this.count) ?? MAX_SHAPES;
+    const fits = CAPACITIES.find((size) => size >= this.count) ?? MAX_SHAPES;
+    // A program compiled ahead for more shapes (`reserve`) draws these too: compiling the one that fits would
+    // stall the frame (over 100 ms on a phone); the loop just runs a little longer.
+    const capacity = this.compiled(fits) ? fits : (CAPACITIES.find((size) => size > fits && this.compiled(size)) ?? fits);
     const { material, lean, current } = this;
     if (current?.material === material && current.capacity === capacity && current.lean === lean) {
       if (STACKING) gl.useProgram(current.handle); // another layer of the canvas may have left its own in use
       return current;
     }
+    const program = this.build(gl, capacity);
+    if (!program) return null;
+    // (Its glass shows from this frame. Said when a program is first drawn with, not when it was compiled: one
+    // compiled ahead by `reserve` is not on screen yet.)
+    if (STACKING && !this.shown.has(program.handle)) {
+      this.shown.add(program.handle);
+      this.events.status('drawing', `${this.material.id}/${capacity}/${this.lean ? 'lean' : 'full'}`);
+    }
+    gl.useProgram(program.handle);
+    gl.uniform1i(program.uniforms.uBackdrop, 0);
+    this.current = program;
+    return program;
+  }
 
+  /** Whether the program for `capacity` shapes is compiled already, for this layer or its stack. */
+  private compiled(capacity: number): boolean {
+    const key = `${this.material.id}/${capacity}/${this.lean ? 'lean' : 'full'}`;
+    return (
+      this.programs.has(key) ||
+      (STACKING && stacks.stackOf(stacks.stackOf<GlassLayer>(this).base ?? this).compiled.has(key))
+    );
+  }
+
+  /** The program for `capacity` shapes, compiled once (and shared in a stack). Null if it fails to build. */
+  private build(gl: WebGLRenderingContext, capacity: number): Program | null {
+    const { material, lean } = this;
     const key = `${material.id}/${capacity}/${lean ? 'lean' : 'full'}`;
     let program = this.programs.get(key);
     if (!program) {
@@ -390,11 +442,7 @@ export class GlassLayer {
         return null;
       }
       this.programs.set(key, program);
-      if (STACKING) this.events.status('drawing', key); // (its glass shows from this frame: a material takes a while to compile)
     }
-    gl.useProgram(program.handle);
-    gl.uniform1i(program.uniforms.uBackdrop, 0);
-    this.current = program;
     return program;
   }
 }

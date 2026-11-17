@@ -37,6 +37,13 @@ export function writeRectangle(
  * Puts `frame` into `texture` (a new one if there is none yet) and returns it. One texture for each
  * picture's life: a stream of frames refills it instead of making a new one each time.
  */
+/** Puts `frame` into `texture` at (x, y). */
+export function patchTexture(gl: WebGLRenderingContext, texture: WebGLTexture, frame: BackdropFrame, x: number, y: number): void {
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, frame);
+}
+
 export function fillTexture(
   gl: WebGLRenderingContext,
   texture: WebGLTexture | null,

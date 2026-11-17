@@ -244,6 +244,12 @@ interface GlassLayer {
      */
     setTexture(name: string, frame: BackdropFrame): void;
     /**
+     * Replaces part of a picture `setTexture` gave: `frame` goes at (`x`, `y`), in the picture's pixels from its
+     * top left. For a picture that changes a little at a time (an atlas a word is added to): uploading the part is a
+     * fraction of uploading the whole. The layer takes the frame. Ignored until the layer has that picture.
+     */
+    patchTexture(name: string, frame: BackdropFrame, x: number, y: number): void;
+    /**
      * Draws the layer on every frame while on, for a material that reads `slg_time` (a shimmer, a flow). Off
      * by default: a layer draws when something changes. Turn it off while the glass is out of sight.
      */

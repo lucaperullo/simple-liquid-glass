@@ -224,6 +224,15 @@ export type HostMessage =
       readonly name: string;
       readonly frame: BackdropFrame;
     }
+  /** Part of one of the material's own textures, at (x, y) in its pixels. The layer takes the frame. */
+  | {
+      readonly type: 'layer-texture-patch';
+      readonly layer: number;
+      readonly name: string;
+      readonly frame: BackdropFrame;
+      readonly x: number;
+      readonly y: number;
+    }
   /** Whether the layer draws every frame, for a material that reads `slg_time`. */
   | { readonly type: 'layer-running'; readonly layer: number; readonly running: boolean }
   /** The most shapes the layer expects: its program for that many is compiled now (see `GlassLayer.reserve`). */
@@ -290,6 +299,7 @@ export function transferables(message: HostMessage): Transferable[] {
     case 'layer-backdrop':
       return message.frame ? [message.frame] : [];
     case 'layer-texture':
+    case 'layer-texture-patch':
       return [message.frame];
     case 'shapes-set':
       return [message.batch.ids.buffer, message.batch.values.buffer, message.batch.springs.buffer];

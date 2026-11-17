@@ -1,4 +1,4 @@
-import { fillTexture, writeRectangle } from './glHelpers';
+import { fillTexture, patchTexture, writeRectangle } from './glHelpers';
 import { buildProgram, type Program } from './glProgram';
 import type { MaterialSpec } from './materials';
 import {
@@ -50,7 +50,7 @@ export class GlassLayer {
   /** Draws every frame, for a material that reads `slg_time`. */
   running = false;
   /** The material's own textures by name. Each picture is kept so its texture can be rebuilt after a lost context. */
-  readonly pictures = new Map<string, { frame: BackdropFrame; texture: WebGLTexture | null }>();
+  readonly pictures = new Map<string, stacks.Picture>();
   /** When the layer was made, ms on the caller's clock: `slg_time` counts from here. */
   private born: number | null = null;
   private usable = false;
@@ -116,9 +116,20 @@ export class GlassLayer {
   setTexture(name: string, frame: BackdropFrame): void {
     const picture = STACKING ? stacks.ownPicture(this, name) : this.pictures.get(name);
     picture?.frame.close();
+    for (const patch of picture?.patches ?? []) patch.frame.close();
     const next = { frame, texture: picture?.texture ?? null };
     this.pictures.set(name, next);
     if (this.gl && this.usable) next.texture = fillTexture(this.gl, next.texture, frame);
+    this.dirty = true;
+  }
+
+  /** Puts `frame` over part of one of the material's own pictures. Takes ownership of `frame`. */
+  patchTexture(name: string, frame: BackdropFrame, x: number, y: number): void {
+    const picture = this.pictures.get(name);
+    if (!picture) return frame.close();
+    // (Kept, to be put back with the picture if the context is lost.)
+    (picture.patches ??= []).push({ frame, x, y });
+    if (this.gl && this.usable && picture.texture) patchTexture(this.gl, picture.texture, frame, x, y);
     this.dirty = true;
   }
 
@@ -309,7 +320,10 @@ export class GlassLayer {
     this.usable = false;
     this.frame?.close();
     this.frame = null;
-    for (const { frame } of this.pictures.values()) frame.close();
+    for (const { frame, patches } of this.pictures.values()) {
+      frame.close();
+      for (const patch of patches ?? []) patch.frame.close();
+    }
     this.pictures.clear();
     // Stacking: the canvas and its context are the base's.
     if (base) stacks.leave(stacks.stackOf(base), this);
@@ -331,7 +345,10 @@ export class GlassLayer {
     this.texture = null;
     this.prepare(this.gl);
     if (this.frame) this.texture = fillTexture(this.gl, null, this.frame);
-    for (const picture of this.pictures.values()) picture.texture = fillTexture(this.gl, null, picture.frame);
+    for (const picture of this.pictures.values()) {
+      const texture = (picture.texture = fillTexture(this.gl, null, picture.frame));
+      if (texture) for (const { frame, x, y } of picture.patches ?? []) patchTexture(this.gl, texture, frame, x, y);
+    }
     this.usable = true;
     this.dirty = true;
     this.events.status('drawing', '');

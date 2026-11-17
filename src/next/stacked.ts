@@ -275,13 +275,16 @@ export function waits(base: object, now: number): boolean {
   return false;
 }
 
+/** One of a material's own pictures: the frame set, the parts patched over it since, and its texture. */
+export type Picture = { frame: BackdropFrame; texture: WebGLTexture | null; patches?: { frame: BackdropFrame; x: number; y: number }[] };
+
 /** What of a layer its stacked layers can be lent: its backdrop, and its material's own pictures. */
 export interface Lendable {
   frame: BackdropFrame | null;
   texture: WebGLTexture | null;
   backdropRect: Rect;
   backdropFixed: boolean;
-  readonly pictures: Map<string, { frame: BackdropFrame; texture: WebGLTexture | null }>;
+  readonly pictures: Map<string, Picture>;
 }
 
 /**
@@ -309,7 +312,7 @@ export function lend(layer: Lendable): void {
 export function ownPicture(
   member: Lendable,
   name: string,
-): { frame: BackdropFrame; texture: WebGLTexture | null } | undefined {
+): Picture | undefined {
   return stackOf(member).borrowed.delete(name) ? undefined : member.pictures.get(name);
 }
 

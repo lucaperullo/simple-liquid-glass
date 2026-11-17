@@ -193,6 +193,12 @@ export function createRenderer(env: RendererEnv): Renderer {
           else message.frame.close();
           break;
         }
+        case 'layer-texture-patch': {
+          const layer = layers.get(message.layer);
+          if (layer) layer.patchTexture(message.name, message.frame, message.x, message.y);
+          else message.frame.close();
+          break;
+        }
         case 'layer-reserve':
           layers.get(message.layer)?.reserve(message.shapes);
           break;

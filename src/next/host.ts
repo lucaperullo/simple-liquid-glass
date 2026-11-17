@@ -301,6 +301,12 @@ export function createGlassHost(options: GlassHostOptions = {}): GlassHost {
         }
         post({ type: 'layer-texture', layer: layer.id, name, frame });
       },
+      patchTexture(name, frame, x, y) {
+        if (!material.spec.textures.includes(name)) {
+          throw new TypeError(`Material "${material.spec.id}" has no texture "${name}"`);
+        }
+        post({ type: 'layer-texture-patch', layer: layer.id, name, frame, x, y });
+      },
       setRunning(running) {
         post({ type: 'layer-running', layer: layer.id, running });
       },

@@ -48,9 +48,16 @@ export const ATTRIBUTE_GROUPS = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
  * a phone's fragment shader has a few hundred uniform vectors in all.
  */
 export function attributeGroups(material: MaterialSpec): boolean[] {
-  const source = `${material.field ?? ''}${material.combine ?? ''}${material.shade}`;
-  return ATTRIBUTE_GROUPS.map((letter) => source.includes(`slg_attributes${letter}`));
+  // (Worked out once a material: every stacked layer's program asks, and each time joined the whole GLSL.)
+  let groups = groupsOf.get(material);
+  if (!groups) {
+    const source = `${material.field ?? ''}${material.combine ?? ''}${material.shade}`;
+    groups = ATTRIBUTE_GROUPS.map((letter) => source.includes(`slg_attributes${letter}`));
+    groupsOf.set(material, groups);
+  }
+  return groups;
 }
+const groupsOf = new WeakMap<MaterialSpec, boolean[]>();
 
 /**
  * The fragment shader for a material: the engine's part (where the pixel is, the shapes' field, the

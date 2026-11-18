@@ -251,6 +251,32 @@ describe('next: host', () => {
     host.destroy();
   });
 
+  it('tells the worker when a canvas becomes fixed or not, once for each change', async () => {
+    installWorkerBrowser();
+    const host = createGlassHost({ workerUrl: 'https://example.test/next-worker.js' });
+    await tick();
+    const worker = FakeWorker.last!;
+    worker.says({ type: 'ready', frames: true });
+    await host.ready;
+    const layer = host.addLayer(fakeCanvas(), { scale: 1 });
+    await tick();
+    worker.sent.length = 0;
+
+    layer.setFixed?.(false);
+    expect(worker.sent).toEqual([]);
+    layer.setFixed?.(true);
+    layer.setFixed?.(true);
+    expect(worker.sent.map(({ message }) => message)).toEqual([
+      { type: 'layer-view', layer: expect.any(Number) as number, view: expect.any(Object) as object, fixed: true, scale: 1 },
+    ]);
+    worker.sent.length = 0;
+    layer.resize(2);
+    expect(worker.sent.map(({ message }) => message)).toEqual([
+      expect.objectContaining({ type: 'layer-view', fixed: true, scale: 2 }),
+    ]);
+    host.destroy();
+  });
+
   it('sends walls with the shapes changed in the same task, as of the same moment', async () => {
     installWorkerBrowser();
     const host = createGlassHost({ workerUrl: 'https://example.test/next-worker.js' });

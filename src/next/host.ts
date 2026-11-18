@@ -235,7 +235,7 @@ export function createGlassHost(options: GlassHostOptions = {}): GlassHost {
     const lean = layerOptions.lean ?? false;
     let params = packParams(material.spec, layerOptions.params ?? {}, material.defaults);
     let scale = layerOptions.scale ?? Math.min(window.devicePixelRatio, 2);
-    const fixed = layerOptions.fixed ?? false;
+    let fixed = layerOptions.fixed ?? false;
     const streams = new Set<() => void>();
     const sendBackdrop = (frame: BackdropFrame | null, backdrop: BackdropOptions = {}): void => {
       const rect = backdrop.rect ?? {
@@ -340,6 +340,11 @@ export function createGlassHost(options: GlassHostOptions = {}): GlassHost {
       addShape: (box, shapeOptions = {}) => addShape(layer, box, shapeOptions),
       resize(nextScale = scale) {
         scale = nextScale;
+        post({ type: 'layer-view', layer: layer.id, view: place(boxOf(canvas), fixed), fixed, scale });
+      },
+      setFixed(nextFixed) {
+        if (nextFixed === fixed) return;
+        fixed = nextFixed;
         post({ type: 'layer-view', layer: layer.id, view: place(boxOf(canvas), fixed), fixed, scale });
       },
       simulateContextLoss(restoreAfter = 0) {

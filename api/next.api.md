@@ -283,6 +283,13 @@ interface GlassLayer {
     /** Re-reads the canvas's box. Call it when the canvas is resized or moved by anything but a scroll. */
     resize(scale?: number): void;
     /**
+     * Whether the canvas stays put in the viewport (`GlassLayerOptions.fixed`), for a canvas moved somewhere it
+     * does or no longer does: one kept for other glass after its own has gone, say, which keeps its WebGL context
+     * and so its compiled programs (a new context compiles them again, 100 ms or more on a phone). Re-reads the
+     * canvas's box, as `resize` does. Not for a stacked layer: it shares its canvas's.
+     */
+    setFixed?(fixed: boolean): void;
+    /**
      * Only in `simple-liquid-glass/next/stack`. Another layer in this layer's canvas, drawn after it and after
      * the layers stacked before: its own shapes, material, uniforms, textures and backdrop, at this layer's
      * scale and place. Its pixels go over the glass already in the canvas, and its material can read that glass
